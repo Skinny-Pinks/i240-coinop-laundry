@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#123b49">
-  <meta name="description" content="I-240 Coin-Op Laundry at 7700 S Douglas Ave, Oklahoma City, OK 73139. Open daily 8 AM–9 PM. Double, triple and quadruple washers. Wash here, dry FREE.">
+  <meta name="description" content="I-240 Coin-Op Laundry at 7700 S Douglas Ave, Oklahoma City, OK 73139. Regular hours 8 AM–9 PM. Closed Christmas Day, December 25, 2026. Double, triple and quadruple washers. Wash here, dry FREE.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="I-240 Coin-Op Laundry | Wash Here. Dry Free.">
   <meta property="og:description" content="Double, triple, and quadruple load washers from $5.25. FREE drying when you wash here.">
@@ -12,9 +12,9 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="assets/coin-changers.css">
-  <script src="site-config.js" defer></script>
-  <script src="assets/site.js" defer></script>
-  <script src="assets/attendant.js" defer></script>
+  <script src="site-config.js?v=20261225" defer></script>
+  <script src="assets/site.js?v=20261225" defer></script>
+  <script src="assets/attendant.js?v=20261225" defer></script>
   <script src="assets/coin-changers.js" defer></script>
 </head>
 <body>
@@ -38,6 +38,7 @@
   </header>
 
   <main id="main">
+    <div id="christmas-notice" class="announcement" role="status">CHRISTMAS DAY · CLOSED ALL DAY FRIDAY, DECEMBER 25, 2026</div>
     <div id="top" aria-hidden="true"></div>
     <section id="attendant" class="arrival-section" aria-labelledby="attendant-title">
       <div class="container arrival-shell">
@@ -114,7 +115,7 @@
             <a class="btn btn-primary" href="#washers">See washer prices <span aria-hidden="true">↗</span></a>
             <a class="btn btn-outline" href="#hours">Hours &amp; location</a>
           </div>
-          <div class="hero-hours"><span class="hero-hours-dot" aria-hidden="true"></span><strong>Open every day</strong><span>8:00 AM – 9:00 PM</span></div>
+          <div class="hero-hours"><span class="hero-hours-dot" aria-hidden="true"></span><strong>Regular hours</strong><span>8:00 AM – 9:00 PM</span></div>
           <div class="hero-perks" aria-label="Laundry highlights">
             <div><span class="perk-icon" aria-hidden="true">✓</span> Washers from <strong>$5.25</strong></div>
             <div><span class="perk-icon" aria-hidden="true">✓</span> Double, triple &amp; quadruple loaders</div>
@@ -175,14 +176,14 @@
           <div class="visit-panel hours-panel">
             <div class="visit-heading-row"><span class="info-icon" aria-hidden="true">◷</span><h3>Store hours</h3></div>
             <div id="hours-content" aria-live="polite">
-              <div class="daily-hours"><span class="daily-hours-label">OPEN EVERY DAY</span><strong>8:00 AM <span>–</span> 9:00 PM</strong></div>
+              <div class="daily-hours"><span class="daily-hours-label">REGULAR HOURS</span><strong>8:00 AM <span>–</span> 9:00 PM</strong></div>
               <div class="cutoff-list" aria-label="Last load and closing times">
                 <div class="cutoff-row"><span class="cutoff-label">Last wash load</span><strong>7:30 PM</strong></div>
                 <div class="cutoff-row"><span class="cutoff-label">Last paid dryer load</span><strong>8:00 PM</strong></div>
                 <div class="cutoff-row"><span class="cutoff-label">Everybody out by</span><strong>9:00 PM</strong></div>
               </div>
             </div>
-            <p class="hours-note" id="hours-note">Thank you for helping us close on time!</p>
+            <p class="hours-note" id="hours-note">Closed all day on Christmas Day, Friday, December 25, 2026.</p>
             <div class="manager-contact">
               <span class="manager-contact-label">If the store is not open, call the manager:</span>
               <a id="manager-phone-link" href="tel:+14056181416" aria-label="Call the manager at 405-618-1416">405-618-1416 <span aria-hidden="true">↗</span></a>
