@@ -52,7 +52,33 @@
     }
   }
 
+  function todayIsChristmas() {
+    return cfg.localDateKey() === cfg.christmasClosureDate;
+  }
+
+  function showChristmasClosure() {
+    setState("CLOSED TODAY · CHRISTMAS DAY", "warning");
+    setMain("Merry Christmas!", "We are closed all day Friday, December 25. Our next regular opening is Saturday at 8:00 AM.", null);
+    openingEl.textContent = "Closed all day for Christmas; no register check-in is required.";
+    updatedEl.textContent = "";
+    for (const shift of ["am", "pm"]) {
+      document.getElementById("shift-" + shift).classList.remove("is-current");
+      document.getElementById("shift-" + shift + "-name").textContent = "Holiday closure";
+      document.getElementById("shift-" + shift + "-hours").textContent = "";
+      document.getElementById("shift-" + shift + "-status").textContent = "Closed all day";
+    }
+  }
+
+  function restoreShiftHours() {
+    for (const shift of ["am", "pm"]) {
+      const hours = document.getElementById("shift-" + shift + "-hours");
+      if (!hours.textContent) hours.textContent = shift === "am" ? "8:00 AM – 2:00 PM" : "2:00 PM – 9:00 PM";
+    }
+  }
+
   function neutral(message) {
+    if (todayIsChristmas()) { showChristmasClosure(); return; }
+    restoreShiftHours();
     setState("STATUS UNAVAILABLE", "warning");
     setMain("Check before visiting", message ||
       "We can't confirm who's on duty right now. Call the store before bringing your laundry.", null);
@@ -143,6 +169,9 @@
   }
 
   function showAttendance(data) {
+    // A confirmed all-day closure wins even if a live feed reports an open register.
+    if (todayIsChristmas()) { showChristmasClosure(); return; }
+    restoreShiftHours();
     showShifts(data);
     showOpening(data.opening, data.todayShifts);
 
@@ -198,6 +227,10 @@
       setState("CLOSED FOR TODAY", "warning");
       const lastName = safeName(data.lastDeparture?.name);
       const departure = safeTime(data.lastDeparture?.recordedAt);
+      if (cfg.localDateKey() === "2026-12-24") {
+        setMain("See you after Christmas!", "We are closed tomorrow, Christmas Day (Friday, December 25). Our next regular opening is Saturday at 8:00 AM.", null);
+        return;
+      }
       if (lastName && departure) {
         setMain(lastName + " clocked out at " + departure,
           "The store's posted hours have ended. We open at 8:00 AM tomorrow.", null);
@@ -214,6 +247,7 @@
   let requestId = 0;
 
   function expireOldClaim() {
+    if (todayIsChristmas()) { lastConfirmedAt = null; showChristmasClosure(); return; }
     if (lastConfirmedAt !== null && Date.now() - lastConfirmedAt > MAX_AGE_MS) {
       lastConfirmedAt = null;
       neutral("The last check-in confirmation has expired. Call before visiting.");
@@ -222,6 +256,7 @@
 
   async function refresh() {
     const thisRequest = ++requestId;
+    if (todayIsChristmas()) { lastConfirmedAt = null; showChristmasClosure(); return; }
     const url = configuredUrl();
     if (!url) {
       lastConfirmedAt = null;
