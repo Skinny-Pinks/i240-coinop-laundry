@@ -41,7 +41,7 @@
     });
   }
 
-  // Regular business hours and the dated Christmas closure are owner-confirmed.
+  // Regular business hours and the annual holiday closures are owner-confirmed.
   function validTime(str) {
     return typeof str === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(str);
   }
@@ -98,27 +98,31 @@
     container.replaceChildren(fragment);
     document.getElementById("hours-note").textContent = "Thank you for helping us close on time!";
   }
-  // The dated notice updates in Oklahoma City time, including across midnight.
-  function updateChristmasNotice() {
+  // Holiday notices use Oklahoma City civil dates, including across midnight.
+  function updateHolidayNotice() {
     const date = cfg.localDateKey();
-    const isEve = date === "2026-12-24";
-    const isChristmas = date === cfg.christmasClosureDate;
-    const notice = document.getElementById("christmas-notice");
+    const tomorrow = cfg.addCalendarDays(date, 1);
+    const holiday = cfg.holidayName(date);
+    const tomorrowHoliday = cfg.holidayName(tomorrow);
+    const closureName = holiday || tomorrowHoliday;
+    const closureDate = holiday ? date : tomorrow;
+    const notice = document.getElementById("holiday-notice");
     const hoursNote = document.getElementById("hours-note");
-    const noticeText = isChristmas ? "CLOSED TODAY · CHRISTMAS DAY · FRIDAY, DECEMBER 25" :
-      "CLOSED TOMORROW · CHRISTMAS DAY · FRIDAY, DECEMBER 25";
     if (notice) {
-      notice.hidden = !(isEve || isChristmas);
-      if (isEve || isChristmas) notice.textContent = noticeText;
+      notice.hidden = !closureName;
+      if (closureName) notice.textContent = (
+        (holiday ? "CLOSED TODAY" : "CLOSED TOMORROW") + " · " + closureName +
+        " · " + cfg.dateLabel(closureDate)).toUpperCase();
     }
-    if (hoursNote) hoursNote.textContent = isChristmas ?
-      "Closed all day today, Christmas Day. Normal last-load times do not apply." :
-      isEve ? "Closed all day tomorrow, Christmas Day (December 25)." :
-      "Thank you for helping us close on time!";
+    if (hoursNote) hoursNote.textContent = holiday ?
+      "Closed all day today, " + closureName + ". Normal last-load times do not apply. " + cfg.nextOpeningMessage(date) :
+      tomorrowHoliday ?
+      "Closed all day tomorrow, " + tomorrowHoliday + " (" + cfg.dateLabel(tomorrow) + "). " + cfg.nextOpeningMessage(date) :
+      cfg.holidayClosureNote;
   }
-  updateChristmasNotice();
-  setInterval(updateChristmasNotice, 5000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) updateChristmasNotice(); });
+  updateHolidayNotice();
+  setInterval(updateHolidayNotice, 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) updateHolidayNotice(); });
   // Show confirmed hours in the hero without exposing any unverified "open now" state.
   const hero = document.querySelector(".hero-hours");
   if (hero) {
