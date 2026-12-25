@@ -41,8 +41,7 @@
     });
   }
 
-  // Business hours are owner-confirmed. No "open now" claim is calculated:
-  // closure/holiday exceptions cannot be verified automatically.
+  // Regular business hours and the dated Christmas closure are owner-confirmed.
   function validTime(str) {
     return typeof str === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(str);
   }
@@ -83,7 +82,7 @@
     const fragment = document.createDocumentFragment();
     if (sameHoursEveryDay() && !cfg.hours.monday.closed) {
       const daily = newEl("div", "daily-hours");
-      daily.append(newEl("span", "daily-hours-label", "OPEN EVERY DAY"));
+      daily.append(newEl("span", "daily-hours-label", "REGULAR HOURS"));
       const headline = newEl("strong", "", intervalText(cfg.hours.monday));
       daily.append(headline);
       fragment.append(daily);
@@ -99,11 +98,32 @@
     container.replaceChildren(fragment);
     document.getElementById("hours-note").textContent = "Thank you for helping us close on time!";
   }
+  // The dated notice updates in Oklahoma City time, including across midnight.
+  function updateChristmasNotice() {
+    const date = cfg.localDateKey();
+    const isEve = date === "2026-12-24";
+    const isChristmas = date === cfg.christmasClosureDate;
+    const notice = document.getElementById("christmas-notice");
+    const hoursNote = document.getElementById("hours-note");
+    const noticeText = isChristmas ? "CLOSED TODAY · CHRISTMAS DAY · FRIDAY, DECEMBER 25" :
+      "CLOSED TOMORROW · CHRISTMAS DAY · FRIDAY, DECEMBER 25";
+    if (notice) {
+      notice.hidden = !(isEve || isChristmas);
+      if (isEve || isChristmas) notice.textContent = noticeText;
+    }
+    if (hoursNote) hoursNote.textContent = isChristmas ?
+      "Closed all day today, Christmas Day. Normal last-load times do not apply." :
+      isEve ? "Closed all day tomorrow, Christmas Day (December 25)." :
+      "Thank you for helping us close on time!";
+  }
+  updateChristmasNotice();
+  setInterval(updateChristmasNotice, 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) updateChristmasNotice(); });
   // Show confirmed hours in the hero without exposing any unverified "open now" state.
   const hero = document.querySelector(".hero-hours");
   if (hero) {
     if (allHoursVerified && sameHoursEveryDay() && !cfg.hours.monday.closed) {
-      hero.querySelector("strong").textContent = "Open every day";
+      hero.querySelector("strong").textContent = "Regular hours";
       hero.querySelector("span:last-child").textContent = intervalText(cfg.hours.monday);
     } else {
       hero.remove();
