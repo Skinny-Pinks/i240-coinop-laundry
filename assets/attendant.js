@@ -52,14 +52,20 @@
     }
   }
 
-  function todayIsChristmas() {
-    return cfg.localDateKey() === cfg.christmasClosureDate;
+  let renderedHoliday = null;
+
+  function todayHoliday() {
+    return cfg.holidayName(cfg.localDateKey());
   }
 
-  function showChristmasClosure() {
-    setState("CLOSED TODAY · CHRISTMAS DAY", "warning");
-    setMain("Merry Christmas!", "We are closed all day Friday, December 25. Our next regular opening is Saturday at 8:00 AM.", null);
-    openingEl.textContent = "Closed all day for Christmas; no register check-in is required.";
+  function showHolidayClosure() {
+    const date = cfg.localDateKey();
+    const holiday = cfg.holidayName(date);
+    if (!holiday) return;
+    renderedHoliday = date;
+    setState("CLOSED TODAY · " + holiday.toUpperCase(), "warning");
+    setMain("Closed for " + holiday, "We are closed all day " + cfg.dateLabel(date) + ". " + cfg.nextOpeningMessage(date), null);
+    openingEl.textContent = "Closed all day for " + holiday + "; regular register check-ins are not expected.";
     updatedEl.textContent = "";
     for (const shift of ["am", "pm"]) {
       document.getElementById("shift-" + shift).classList.remove("is-current");
@@ -77,7 +83,7 @@
   }
 
   function neutral(message) {
-    if (todayIsChristmas()) { showChristmasClosure(); return; }
+    if (todayHoliday()) { showHolidayClosure(); return; }
     restoreShiftHours();
     setState("STATUS UNAVAILABLE", "warning");
     setMain("Check before visiting", message ||
@@ -170,7 +176,7 @@
 
   function showAttendance(data) {
     // A confirmed all-day closure wins even if a live feed reports an open register.
-    if (todayIsChristmas()) { showChristmasClosure(); return; }
+    if (todayHoliday()) { showHolidayClosure(); return; }
     restoreShiftHours();
     showShifts(data);
     showOpening(data.opening, data.todayShifts);
@@ -227,8 +233,12 @@
       setState("CLOSED FOR TODAY", "warning");
       const lastName = safeName(data.lastDeparture?.name);
       const departure = safeTime(data.lastDeparture?.recordedAt);
-      if (cfg.localDateKey() === "2026-12-24") {
-        setMain("See you after Christmas!", "We are closed tomorrow, Christmas Day (Friday, December 25). Our next regular opening is Saturday at 8:00 AM.", null);
+      const today = cfg.localDateKey();
+      const tomorrow = cfg.addCalendarDays(today, 1);
+      const tomorrowHoliday = cfg.holidayName(tomorrow);
+      if (tomorrowHoliday) {
+        setMain("See you after " + tomorrowHoliday + "!", "We are closed tomorrow, " + tomorrowHoliday +
+          " (" + cfg.dateLabel(tomorrow) + "). " + cfg.nextOpeningMessage(today), null);
         return;
       }
       if (lastName && departure) {
@@ -236,7 +246,7 @@
           "The store's posted hours have ended. We open at 8:00 AM tomorrow.", null);
       } else {
         setMain("See you tomorrow!",
-          "Our posted hours are 8:00 AM–9:00 PM daily. Check back for tomorrow's attendant.", null);
+          "Our regular hours are 8:00 AM–9:00 PM. Check back for tomorrow's attendant.", null);
       }
     } else {
       neutral("We couldn't confirm a current check-in. Please call before traveling.");
@@ -247,8 +257,18 @@
   let requestId = 0;
 
   function expireOldClaim() {
-    if (todayIsChristmas()) { lastConfirmedAt = null; showChristmasClosure(); return; }
-    if (lastConfirmedAt !== null && Date.now() - lastConfirmedAt > MAX_AGE_MS) {
+    if (todayHoliday()) { lastConfirmedAt = null; showHolidayClosure(); return; }
+    if (renderedHoliday) {
+      // Clear yesterday's closure claim at the next local date, even when
+      // the feed is offline; wait for fresh ordinary attendance information.
+      renderedHoliday = null;
+      lastConfirmedAt = null;
+      neutral("Checking store status for the new day.");
+      refresh();
+      return;
+    }
+    if (lastConfirmedAt !== null && (Date.now() - lastConfirmedAt > MAX_AGE_MS ||
+        cfg.localDateKey(new Date(lastConfirmedAt)) !== cfg.localDateKey())) {
       lastConfirmedAt = null;
       neutral("The last check-in confirmation has expired. Call before visiting.");
     }
@@ -256,7 +276,8 @@
 
   async function refresh() {
     const thisRequest = ++requestId;
-    if (todayIsChristmas()) { lastConfirmedAt = null; showChristmasClosure(); return; }
+    if (todayHoliday()) { lastConfirmedAt = null; showHolidayClosure(); return; }
+    renderedHoliday = null;
     const url = configuredUrl();
     if (!url) {
       lastConfirmedAt = null;
@@ -278,7 +299,8 @@
       }
       const checkedAt = Date.parse(data.checkedAt);
       const age = Date.now() - checkedAt;
-      if (!Number.isFinite(checkedAt) || age < -120000 || age > MAX_AGE_MS) {
+      if (!Number.isFinite(checkedAt) || age < -120000 || age > MAX_AGE_MS ||
+          cfg.localDateKey(new Date(checkedAt)) !== cfg.localDateKey()) {
         throw new Error("stale_status");
       }
       if (thisRequest !== requestId) return;
