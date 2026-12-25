@@ -10,6 +10,15 @@
 window.COINOP_SITE = {
   name: "I-240 Coin-Op Laundry",
   timeZone: "America/Chicago",
+  // Owner-confirmed Christmas closure for this dated public-hours update.
+  christmasClosureDate: "2026-12-25",
+  localDateKey(date = new Date()) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: this.timeZone, year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(date);
+    const part = type => parts.find(p => p.type === type).value;
+    return `${part("year")}-${part("month")}-${part("day")}`;
+  },
   city: "South Oklahoma City, Oklahoma",
   address: "7700 S Douglas Ave, Oklahoma City, OK 73139",
   googleMapsUrl: "https://maps.app.goo.gl/kz5DJzgJ6n3pVNNr9",
